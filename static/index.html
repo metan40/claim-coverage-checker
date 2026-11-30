@@ -33,11 +33,9 @@
   header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
   header .tagline { margin: 4px 0 0; opacity: .9; font-size: 15px; }
   .author { margin-top: 10px; font-size: 13px; opacity: .85; }
-  .facts { margin-top: 12px; font-size: 13.5px; opacity: .92; }
-  .facts a { color: #fff; font-weight: 600; margin-left: 6px; }
 
   main { max-width: 1100px; margin: -14px auto 0; padding: 0 16px 32px; }
-  .grid-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  .grid-top { max-width: 720px; margin: 0 auto; }
   @media (max-width: 860px) { .grid-top { grid-template-columns: 1fr; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
           padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
@@ -118,11 +116,9 @@
     <div class="brand">
       <div>
         <h1>Claim Coverage Checker</h1>
-        <p class="tagline">Ce sinistre habitation est-il couvert par le contrat ? Instruction en 7 contrôles, chaque constat avec sa source.</p>
+        <p class="tagline">Ce sinistre habitation est-il couvert par le contrat ?</p>
       </div>
     </div>
-    <div class="facts">Conditions générales Baloise (LU), Ethias (BE) et Sogessur (FR) · recherche BM25 et classifieur · modèle de langage local · le gestionnaire décide.
-      <a href="https://github.com/metan40/claim-coverage-checker/tree/main/data/conditions_generales" target="_blank" rel="noopener">Voir les conditions générales utilisées</a></div>
     <div class="author">Réalisé par Thierry MBARGA</div>
   </div>
 </header>
@@ -130,7 +126,7 @@
 <main>
   <div class="grid-top">
     <section class="card">
-      <h2>Sinistre à instruire</h2>
+      <h2>1. Choisir un sinistre</h2>
       <div class="tabs" role="tablist">
         <button id="tab-demo" class="active" type="button">Sinistre de démonstration</button>
         <button id="tab-new" type="button">Nouveau sinistre</button>
@@ -152,28 +148,8 @@
           <div><label for="montant">Montant estimé (€)</label><input id="montant" type="number" min="0" step="10"></div>
         </div>
       </div>
-      <button id="run" class="run" type="button">Instruire le sinistre</button>
-      <div class="hint">Le modèle de langage tourne sur un serveur sans carte graphique : compter une à quatre minutes.</div>
-    </section>
-
-    <section class="card">
-      <h2>Les 7 contrôles du gestionnaire</h2>
-      <ol class="steps">
-        <li><span>Contrat en vigueur <small>· base de données</small></span></li>
-        <li><span>Version des conditions générales <small>· base de données</small></span></li>
-        <li><span>Garantie souscrite <small>· formule, options</small></span></li>
-        <li><span>Événement et bien garantis <small>· clauses + modèle</small></span></li>
-        <li><span>Exclusions <small>· clauses + modèle</small></span></li>
-        <li><span>Conditions et délai de déclaration <small>· clauses + dates</small></span></li>
-        <li><span>Montant <small>· min(max(D − F, 0), P)</small></span></li>
-      </ol>
-      <div class="legend">
-        <span class="chip s-satisfait">satisfait</span>
-        <span class="chip s-bloquant">bloquant</span>
-        <span class="chip s-a_verifier">à vérifier</span>
-        <span class="chip s-sans_objet">sans objet</span>
-      </div>
-      <div class="hint">Un seul contrôle bloquant suffit : rien ne compense une exclusion ou une garantie non souscrite.</div>
+      <button id="run" class="run" type="button">2. Vérifier la couverture</button>
+      <div class="hint">Réponse en une à quatre minutes.</div>
     </section>
   </div>
 
