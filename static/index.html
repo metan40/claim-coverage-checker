@@ -3,104 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Thierry MBARGA">
 <title>Claim Coverage Checker</title>
+<!-- Auteur : Thierry MBARGA. Interface de l'instruction d'un sinistre habitation en 7 contrôles. -->
 <style>
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --ink: #1d2430; --muted: #5b6574; --line: #dde2e8;
-    --accent: #1f5fa8; --ok-bg: #e2f3e7; --ok: #1d6b34; --ko-bg: #fde4e2; --ko: #9b2c2c;
-    --wait-bg: #fff2d9; --wait: #8a5a00; --na-bg: #eceff3; --na: #4a5563;
+    --bg: #f3f5f9; --card: #ffffff; --ink: #18212f; --muted: #5d6878; --line: #e1e6ee;
+    --brand: #0f3b66; --brand-2: #1c6fb8; --accent: #1c6fb8; --soft: #eef4fb;
+    --ok-bg: #e3f4e8; --ok: #1b6a35; --ko-bg: #fde6e4; --ko: #a12a2a;
+    --wait-bg: #fff3dc; --wait: #8a5a00; --na-bg: #edf0f4; --na: #4a5563;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #171e28; --ink: #e6ebf2; --muted: #9aa6b6; --line: #273141;
+      --soft: #1b2634; --ok-bg: #163322; --ok: #7fd49a; --ko-bg: #3a1c1c; --ko: #f19c9c;
+      --wait-bg: #3a2e12; --wait: #f2c46b; --na-bg: #222b37; --na: #b3bcc8;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background: var(--bg); color: var(--ink); }
-  header { background: #12345a; color: #fff; padding: 18px 16px; }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
-  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+
+  /* En-tête */
+  header { background: linear-gradient(120deg, #0b2e52 0%, #0f3b66 55%, #1c6fb8 100%); color: #fff; }
+  .top { max-width: 1100px; margin: 0 auto; padding: 26px 16px 22px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 44px; height: 44px; flex: none; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
+  header .tagline { margin: 4px 0 0; opacity: .9; font-size: 15px; }
+  .author { margin-top: 10px; font-size: 13px; opacity: .85; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+           padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+
+  main { max-width: 1100px; margin: -14px auto 0; padding: 0 16px 32px; }
+  .grid-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid-top { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
   h2 { font-size: 16px; margin: 0 0 12px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .tabs button { border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
-  .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
-  select, input, textarea { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
-  textarea { min-height: 80px; resize: vertical; }
+
+  /* Formulaire */
+  .tabs { display: inline-flex; background: var(--soft); border-radius: 9px; padding: 3px; margin-bottom: 12px; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px;
+                 border-radius: 7px; cursor: pointer; font: inherit; font-size: 14px; }
+  .tabs button.active { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  select, input, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+                            font: inherit; background: var(--card); color: var(--ink); }
+  select:focus, input:focus, textarea:focus { outline: 2px solid var(--brand-2); outline-offset: 0; }
+  textarea { min-height: 84px; resize: vertical; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
-  .run { margin-top: 14px; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font: inherit; cursor: pointer; }
+  .run { margin-top: 16px; background: var(--brand-2); color: #fff; border: 0; border-radius: 8px;
+         padding: 11px 20px; font: inherit; font-weight: 600; cursor: pointer; }
+  .run:hover { filter: brightness(1.08); }
   .run:disabled { opacity: .6; cursor: wait; }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
-  .verdict { border-radius: 8px; padding: 14px 16px; font-weight: 600; font-size: 17px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  /* Méthode */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 10px; align-items: baseline; padding: 5px 0;
+              border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .steps li:last-child { border-bottom: 0; }
+  .steps li::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 50%;
+                      background: var(--soft); color: var(--brand-2); font-weight: 700; font-size: 12px;
+                      display: inline-flex; align-items: center; justify-content: center; }
+  .steps small { color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  /* Attente */
+  .progress { display: flex; align-items: center; gap: 12px; }
+  .spinner { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--brand-2);
+             border-radius: 50%; animation: spin 1s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Résultat */
+  .verdict { display: flex; align-items: center; gap: 14px; border-radius: 10px; padding: 16px 18px; }
+  .verdict .icon { font-size: 26px; line-height: 1; }
+  .verdict .label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; opacity: .8; }
+  .verdict .value { font-weight: 700; font-size: 19px; }
   .v-potentiellement_couvert { background: var(--ok-bg); color: var(--ok); }
   .v-potentiellement_exclu { background: var(--ko-bg); color: var(--ko); }
   .v-indetermine { background: var(--wait-bg); color: var(--wait); }
-  .meta { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 600; font-size: 13px; }
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 4px; }
+  .tile { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+  .tile .k { font-size: 12px; color: var(--muted); }
+  .tile .v { font-weight: 600; margin-top: 2px; }
+  .quote { border-left: 3px solid var(--brand-2); padding: 6px 12px; color: var(--muted); margin: 12px 0 4px; font-style: italic; }
+
+  .controls { margin-top: 14px; }
+  .ctrl { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+         font-weight: 700; font-size: 13px; }
+  .ctrl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ctrl-name { font-weight: 600; }
+  .constat { margin-top: 4px; }
+  .question { color: var(--wait); font-size: 13.5px; margin-top: 6px; }
+  .source { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .s-satisfait { background: var(--ok-bg); color: var(--ok); }
   .s-bloquant { background: var(--ko-bg); color: var(--ko); }
   .s-a_verifier { background: var(--wait-bg); color: var(--wait); }
   .s-sans_objet { background: var(--na-bg); color: var(--na); }
-  .question { color: var(--wait); font-size: 13px; margin-top: 4px; }
-  .source { color: var(--muted); font-size: 12px; }
-  .warning { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin-top: 14px; }
+  .warning { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; }
   .error { color: var(--ko); }
-  .hidden { display: none; }
-  @media (max-width: 640px) { .col-source { display: none; } }
+  .hidden { display: none !important; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 28px; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--brand-2); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Claim Coverage Checker</h1>
-  <p>Instruction d'un sinistre habitation en 7 contrôles, à partir des conditions générales (LU, BE, FR). Aide à la décision : le gestionnaire décide.</p>
-  <p>Réalisé par Thierry MBARGA</p>
-</header>
-<main>
-  <section class="card">
-    <h2>Sinistre à instruire</h2>
-    <div class="tabs">
-      <button id="tab-demo" class="active" type="button">Sinistre de démonstration</button>
-      <button id="tab-new" type="button">Nouveau sinistre</button>
-    </div>
-    <div id="form-demo">
-      <label for="demo">Sinistre</label>
-      <select id="demo"></select>
-    </div>
-    <div id="form-new" class="hidden">
-      <label for="police">Police</label>
-      <select id="police"></select>
-      <label for="description">Description du sinistre</label>
-      <textarea id="description" placeholder="Décrivez ce qui s'est passé, avec vos mots."></textarea>
-      <div class="grid">
-        <div><label for="survenance">Date de survenance</label><input id="survenance" type="date"></div>
-        <div><label for="declaration">Date de déclaration</label><input id="declaration" type="date"></div>
-        <div><label for="bien">Bien touché</label>
-          <select id="bien"><option value="">autre</option><option value="velo">vélo</option><option value="mobilier_jardin">mobilier de jardin</option></select></div>
-        <div><label for="montant">Montant estimé (€)</label><input id="montant" type="number" min="0" step="10"></div>
+  <div class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 40 10v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="2"/>
+        <path d="m16 24 6 6 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>Claim Coverage Checker</h1>
+        <p class="tagline">Ce sinistre habitation est-il couvert par le contrat ? Instruction en 7 contrôles, chaque constat avec sa source.</p>
       </div>
     </div>
-    <button id="run" class="run" type="button">Instruire</button>
-    <div class="hint">Le modèle de langage tourne sur un serveur sans GPU : l'instruction peut prendre une à trois minutes.</div>
+    <div class="badges">
+      <span class="badge">Conditions générales LU · BE · FR</span>
+      <span class="badge">Recherche BM25 + classifieur</span>
+      <span class="badge">Modèle de langage local (Ollama)</span>
+      <span class="badge">Le gestionnaire décide</span>
+    </div>
+    <div class="author">Réalisé par Thierry MBARGA</div>
+  </div>
+</header>
+
+<main>
+  <div class="grid-top">
+    <section class="card">
+      <h2>Sinistre à instruire</h2>
+      <div class="tabs" role="tablist">
+        <button id="tab-demo" class="active" type="button">Sinistre de démonstration</button>
+        <button id="tab-new" type="button">Nouveau sinistre</button>
+      </div>
+      <div id="form-demo">
+        <label for="demo">Sinistre</label>
+        <select id="demo"></select>
+      </div>
+      <div id="form-new" class="hidden">
+        <label for="police">Police</label>
+        <select id="police"></select>
+        <label for="description">Description du sinistre</label>
+        <textarea id="description" placeholder="Décrire ce qui s'est passé, avec les mots de l'assuré."></textarea>
+        <div class="grid">
+          <div><label for="survenance">Date de survenance</label><input id="survenance" type="date"></div>
+          <div><label for="declaration">Date de déclaration</label><input id="declaration" type="date"></div>
+          <div><label for="bien">Bien touché</label>
+            <select id="bien"><option value="">autre</option><option value="velo">vélo</option><option value="mobilier_jardin">mobilier de jardin</option></select></div>
+          <div><label for="montant">Montant estimé (€)</label><input id="montant" type="number" min="0" step="10"></div>
+        </div>
+      </div>
+      <button id="run" class="run" type="button">Instruire le sinistre</button>
+      <div class="hint">Le modèle de langage tourne sur un serveur sans carte graphique : compter une à quatre minutes.</div>
+    </section>
+
+    <section class="card">
+      <h2>Les 7 contrôles du gestionnaire</h2>
+      <ol class="steps">
+        <li><span>Contrat en vigueur <small>· base de données</small></span></li>
+        <li><span>Version des conditions générales <small>· base de données</small></span></li>
+        <li><span>Garantie souscrite <small>· formule, options</small></span></li>
+        <li><span>Événement et bien garantis <small>· clauses + modèle</small></span></li>
+        <li><span>Exclusions <small>· clauses + modèle</small></span></li>
+        <li><span>Conditions et délai de déclaration <small>· clauses + dates</small></span></li>
+        <li><span>Montant <small>· min(max(D − F, 0), P)</small></span></li>
+      </ol>
+      <div class="legend">
+        <span class="chip s-satisfait">satisfait</span>
+        <span class="chip s-bloquant">bloquant</span>
+        <span class="chip s-a_verifier">à vérifier</span>
+        <span class="chip s-sans_objet">sans objet</span>
+      </div>
+      <div class="hint">Un seul contrôle bloquant suffit : rien ne compense une exclusion ou une garantie non souscrite.</div>
+    </section>
+  </div>
+
+  <section id="waiting" class="card hidden">
+    <div class="progress"><div class="spinner"></div>
+      <div><b>Instruction en cours…</b> <span id="elapsed">0 s</span><div class="hint" style="margin-top:2px">Classification, recherche des clauses, questions au modèle, vérification des extraits.</div></div>
+    </div>
   </section>
 
   <section id="result" class="card hidden">
     <div id="verdict" class="verdict"></div>
-    <p id="meta" class="meta"></p>
-    <table>
-      <thead><tr><th>#</th><th>Contrôle</th><th>Statut</th><th>Constat</th><th class="col-source">Source</th></tr></thead>
-      <tbody id="controls"></tbody>
-    </table>
+    <div id="tiles" class="tiles"></div>
+    <div id="meta" class="quote"></div>
+    <div id="controls" class="controls"></div>
     <p id="warning" class="warning"></p>
   </section>
   <p id="status" class="hint"></p>
 </main>
+
+<footer>
+  Claim Coverage Checker · Thierry MBARGA ·
+  <a href="https://github.com/metan40/claim-coverage-checker" target="_blank" rel="noopener">code source</a> ·
+  <a href="/docs" target="_blank" rel="noopener">API</a>
+</footer>
+
 <script>
+// Auteur : Thierry MBARGA. Appelle l'API (/api/sinistres, /api/polices, /api/instruire) et affiche le résultat.
 const $ = (id) => document.getElementById(id);
-const VERDICTS = { potentiellement_couvert: "Potentiellement couvert", potentiellement_exclu: "Potentiellement exclu",
-                   indetermine: "Indéterminé : informations ou lecture complémentaires nécessaires" };
+const VERDICTS = { potentiellement_couvert: ["✔", "Potentiellement couvert"],
+                   potentiellement_exclu: ["✖", "Potentiellement exclu"],
+                   indetermine: ["?", "Indéterminé : informations ou lecture complémentaires nécessaires"] };
 const STATUTS = { satisfait: "satisfait", bloquant: "bloquant", a_verifier: "à vérifier", sans_objet: "sans objet" };
+const FAMILLES = { vol: "vol", incendie: "incendie", degats_des_eaux: "dégâts des eaux", bris_de_glace: "bris de glace",
+                   evenements_naturels: "événements naturels", responsabilite_civile: "responsabilité civile" };
 let mode = "demo";
+let timer = null;
 
 function esc(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -131,22 +250,35 @@ async function load() {
   }
 }
 
+function tile(k, v) { return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`; }
+
 function render(data) {
   $("result").classList.remove("hidden");
+  const [icon, text] = VERDICTS[data.verdict] || ["?", data.verdict];
   const v = $("verdict");
   v.className = `verdict v-${data.verdict}`;
-  v.textContent = VERDICTS[data.verdict] + (data.nature ? ` (${data.nature})` : "");
-  const contrat = data.contrat ? `${data.contrat.assureur} — ${data.contrat.produit} (${data.contrat.reference})` : "contrat inconnu";
-  const probas = Object.entries(data.probabilites || {}).map(([f, p]) => `${f} ${Math.round(p * 100)} %`).join(", ");
-  $("meta").innerHTML = `Sinistre ${esc(data.sinistre.id)} · police ${esc(data.sinistre.numero_police)} · ${esc(contrat)}<br>` +
-    `« ${esc(data.sinistre.description)} »<br>Garantie(s) examinée(s) : <b>${esc(data.familles.join(", "))}</b> (classifieur : ${esc(probas)})` +
-    (data.indemnite != null ? `<br>Indemnité estimée : ${esc(data.indemnite.toLocaleString("fr-FR"))} €` : "") +
-    (data.modele ? `<br>Modèle de langage : ${esc(data.modele)}` : "<br>Contrôles 4 à 6 sans modèle de langage : clauses à lire");
-  $("controls").innerHTML = data.controles.map((c) => `<tr>
-      <td>${c.numero}</td><td>${esc(c.nom)}</td>
-      <td><span class="chip s-${esc(c.statut)}">${esc(STATUTS[c.statut] || c.statut)}</span></td>
-      <td>${esc(c.constat)}${c.question ? `<div class="question">Question : ${esc(c.question)}</div>` : ""}</td>
-      <td class="col-source source">${esc(c.source)}</td></tr>`).join("");
+  v.innerHTML = `<div class="icon">${icon}</div><div><div class="label">Verdict</div>` +
+                `<div class="value">${esc(text)}${data.nature ? ` — ${esc(data.nature)}` : ""}</div></div>`;
+  const contrat = data.contrat ? `${esc(data.contrat.assureur)} — ${esc(data.contrat.produit)}<br><small>${esc(data.contrat.reference)}</small>` : "contrat inconnu";
+  const probas = Object.entries(data.probabilites || {}).map(([f, p]) => `${esc(FAMILLES[f] || f)} ${Math.round(p * 100)} %`).join(" · ");
+  $("tiles").innerHTML =
+    tile("Sinistre · police", `${esc(data.sinistre.id)} · ${esc(data.sinistre.numero_police)}`) +
+    tile("Contrat", contrat) +
+    tile("Garantie(s) examinée(s)", `${esc(data.familles.map((f) => FAMILLES[f] || f).join(", "))}<br><small>${probas}</small>`) +
+    tile("Indemnité estimée", data.indemnite != null ? `${esc(data.indemnite.toLocaleString("fr-FR"))} €<br><small>avant vétusté</small>` : "—");
+  $("meta").innerHTML = `« ${esc(data.sinistre.description)} »<br><small>` +
+    (data.modele ? `Modèle de langage : ${esc(data.modele)}` : "Contrôles 4 à 6 sans modèle de langage : clauses à lire") + `</small>`;
+  $("controls").innerHTML = data.controles.map((c) => `
+    <div class="ctrl">
+      <div class="num s-${esc(c.statut)}">${c.numero}</div>
+      <div>
+        <div class="ctrl-head"><span class="ctrl-name">${esc(c.nom)}</span>
+          <span class="chip s-${esc(c.statut)}">${esc(STATUTS[c.statut] || c.statut)}</span></div>
+        <div class="constat">${esc(c.constat)}</div>
+        ${c.question ? `<div class="question">Question à poser : ${esc(c.question)}</div>` : ""}
+        ${c.source ? `<div class="source">Source : ${esc(c.source)}</div>` : ""}
+      </div>
+    </div>`).join("");
   $("warning").textContent = data.avertissement;
 }
 
@@ -156,8 +288,11 @@ $("run").onclick = async () => {
     date_survenance: $("survenance").value || null, date_declaration: $("declaration").value || null,
     bien: $("bien").value || null, montant_estime: $("montant").value ? Number($("montant").value) : null };
   $("run").disabled = true;
-  $("status").textContent = "Instruction en cours…";
+  $("status").textContent = "";
+  $("result").classList.add("hidden");
+  $("waiting").classList.remove("hidden");
   const start = performance.now();
+  timer = setInterval(() => { $("elapsed").textContent = `${Math.round((performance.now() - start) / 1000)} s`; }, 1000);
   try {
     const response = await fetch("/api/instruire", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await response.json();
@@ -167,6 +302,8 @@ $("run").onclick = async () => {
   } catch (e) {
     $("status").innerHTML = `<span class="error">Erreur : ${esc(e.message)}</span>`;
   } finally {
+    clearInterval(timer);
+    $("waiting").classList.add("hidden");
     $("run").disabled = false;
   }
 };
