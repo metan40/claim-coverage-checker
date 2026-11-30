@@ -126,13 +126,13 @@
 <main>
   <div class="grid-top">
     <section class="card">
-      <h2>1. Choisir un sinistre</h2>
+      
       <div class="tabs" role="tablist">
         <button id="tab-demo" class="active" type="button">Sinistre de démonstration</button>
         <button id="tab-new" type="button">Nouveau sinistre</button>
       </div>
       <div id="form-demo">
-        <label for="demo">Sinistre</label>
+        
         <select id="demo"></select>
       </div>
       <div id="form-new" class="hidden">
@@ -148,7 +148,7 @@
           <div><label for="montant">Montant estimé (€)</label><input id="montant" type="number" min="0" step="10"></div>
         </div>
       </div>
-      <button id="run" class="run" type="button">2. Vérifier la couverture</button>
+      <button id="run" class="run" type="button">Vérifier la couverture</button>
       <div class="hint">Réponse en une à quatre minutes.</div>
     </section>
   </div>
@@ -162,7 +162,7 @@
   <section id="result" class="card hidden">
     <div id="verdict" class="verdict"></div>
     <div id="tiles" class="tiles"></div>
-    <div id="meta" class="quote"></div>
+    <div id="meta" class="hint"></div>
     <div id="controls" class="controls"></div>
     <p id="warning" class="warning"></p>
   </section>
@@ -223,17 +223,13 @@ function render(data) {
   const [icon, text] = VERDICTS[data.verdict] || ["?", data.verdict];
   const v = $("verdict");
   v.className = `verdict v-${data.verdict}`;
-  v.innerHTML = `<div class="icon">${icon}</div><div><div class="label">Verdict</div>` +
+  v.innerHTML = `<div class="icon">${icon}</div><div>` +
                 `<div class="value">${esc(text)}${data.nature ? ` — ${esc(data.nature)}` : ""}</div></div>`;
   const contrat = data.contrat ? `${esc(data.contrat.assureur)} — ${esc(data.contrat.produit)}<br><small>${esc(data.contrat.reference)}</small>` : "contrat inconnu";
   const probas = Object.entries(data.probabilites || {}).map(([f, p]) => `${esc(FAMILLES[f] || f)} ${Math.round(p * 100)} %`).join(" · ");
-  $("tiles").innerHTML =
-    tile("Sinistre · police", `${esc(data.sinistre.id)} · ${esc(data.sinistre.numero_police)}`) +
-    tile("Contrat", contrat) +
-    tile("Garantie(s) examinée(s)", `${esc(data.familles.map((f) => FAMILLES[f] || f).join(", "))}<br><small>${probas}</small>`) +
-    tile("Indemnité estimée", data.indemnite != null ? `${esc(data.indemnite.toLocaleString("fr-FR"))} €<br><small>avant vétusté</small>` : "—");
-  $("meta").innerHTML = `« ${esc(data.sinistre.description)} »<br><small>` +
-    (data.modele ? `Modèle de langage : ${esc(data.modele)}` : "Contrôles 4 à 6 sans modèle de langage : clauses à lire") + `</small>`;
+  $("tiles").innerHTML = "";
+  $("meta").innerHTML = `${esc(data.sinistre.id)} · ${data.contrat ? esc(data.contrat.assureur) + " — " + esc(data.contrat.produit) : "contrat inconnu"}` +
+    (data.indemnite != null ? ` · indemnité estimée ${esc(data.indemnite.toLocaleString("fr-FR"))} €` : "");
   $("controls").innerHTML = data.controles.map((c) => `
     <div class="ctrl">
       <div class="num s-${esc(c.statut)}">${c.numero}</div>
@@ -241,8 +237,8 @@ function render(data) {
         <div class="ctrl-head"><span class="ctrl-name">${esc(c.nom)}</span>
           <span class="chip s-${esc(c.statut)}">${esc(STATUTS[c.statut] || c.statut)}</span></div>
         <div class="constat">${esc(c.constat)}</div>
-        ${c.question ? `<div class="question">Question à poser : ${esc(c.question)}</div>` : ""}
-        ${c.source ? `<div class="source">Source : ${esc(c.source)}</div>` : ""}
+        ${c.question ? `<div class="question">${esc(c.question)}</div>` : ""}
+        ${c.source ? `<div class="source">${esc(c.source)}</div>` : ""}
       </div>
     </div>`).join("");
   $("warning").textContent = data.avertissement;
