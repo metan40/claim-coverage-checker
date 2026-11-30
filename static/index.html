@@ -30,13 +30,11 @@
   header { background: linear-gradient(120deg, #0b2e52 0%, #0f3b66 55%, #1c6fb8 100%); color: #fff; }
   .top { max-width: 1100px; margin: 0 auto; padding: 26px 16px 22px; }
   .brand { display: flex; align-items: center; gap: 14px; }
-  .logo { width: 44px; height: 44px; flex: none; }
   header h1 { margin: 0; font-size: 24px; letter-spacing: .2px; }
   header .tagline { margin: 4px 0 0; opacity: .9; font-size: 15px; }
   .author { margin-top: 10px; font-size: 13px; opacity: .85; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .badge { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
-           padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+  .facts { margin-top: 12px; font-size: 13.5px; opacity: .92; }
+  .facts a { color: #fff; font-weight: 600; margin-left: 6px; }
 
   main { max-width: 1100px; margin: -14px auto 0; padding: 0 16px 32px; }
   .grid-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
@@ -118,21 +116,13 @@
 <header>
   <div class="top">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 4 40 10v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="2"/>
-        <path d="m16 24 6 6 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
       <div>
         <h1>Claim Coverage Checker</h1>
         <p class="tagline">Ce sinistre habitation est-il couvert par le contrat ? Instruction en 7 contrôles, chaque constat avec sa source.</p>
       </div>
     </div>
-    <div class="badges">
-      <span class="badge">Conditions générales LU · BE · FR</span>
-      <span class="badge">Recherche BM25 + classifieur</span>
-      <span class="badge">Modèle de langage local (Ollama)</span>
-      <span class="badge">Le gestionnaire décide</span>
-    </div>
+    <div class="facts">Conditions générales Baloise (LU), Ethias (BE) et Sogessur (FR) · recherche BM25 et classifieur · modèle de langage local · le gestionnaire décide.
+      <a href="https://github.com/metan40/claim-coverage-checker/tree/main/data/conditions_generales" target="_blank" rel="noopener">Voir les conditions générales utilisées</a></div>
     <div class="author">Réalisé par Thierry MBARGA</div>
   </div>
 </header>
