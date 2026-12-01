@@ -359,6 +359,15 @@ def instruire(connection: sqlite3.Connection, sinistre_id: str, familles: list[s
     # Les contrôles sont rangés par numéro (le délai, n° 6, est calculé après 4 et 5).
     instruction.controles = sorted(controles, key=lambda c: c.numero)
     instruction.verdict, instruction.nature = verdict(instruction.controles)
+    # Sinistre non couvert : aucune indemnité. Le montant calculé reste indiqué
+    # pour information, sauf si le refus vient du montant lui-même (sous la franchise).
+    if instruction.verdict == "potentiellement_exclu" and instruction.indemnite:
+        for c in instruction.controles:
+            if c.numero == 7:
+                c.statut = "sans_objet"
+                c.constat = (f"Aucune indemnité : sinistre non couvert ({instruction.nature}). "
+                             f"S'il était couvert : {c.constat[0].lower()}{c.constat[1:]}")
+        instruction.indemnite = 0.0
     return instruction
 
 

@@ -230,7 +230,9 @@ function render(data) {
   const contrat = data.contrat ? `${esc(data.contrat.assureur)} — ${esc(data.contrat.produit)}<br><small>${esc(data.contrat.reference)}</small>` : "contrat inconnu";
   const probas = Object.entries(data.probabilites || {}).map(([f, p]) => `${esc(FAMILLES[f] || f)} ${Math.round(p * 100)} %`).join(" · ");
   $("tiles").innerHTML = "";
-  $("meta").innerHTML = (data.indemnite != null ? `<b>Indemnité estimée : ${esc(data.indemnite.toLocaleString("fr-FR"))} €</b> (avant vétusté) · ` : "") +
+  const montant = data.verdict === "potentiellement_exclu" ? "<b>Aucune indemnité</b> · "
+    : (data.indemnite != null ? `<b>Indemnité estimée : ${esc(data.indemnite.toLocaleString("fr-FR"))} €</b> (avant vétusté) · ` : "");
+  $("meta").innerHTML = montant +
     `${esc(data.sinistre.id)} · ${data.contrat ? esc(data.contrat.assureur) + " — " + esc(data.contrat.produit) : "contrat inconnu"} · justification :`;
   $("controls").innerHTML = data.controles.map((c) => `
     <div class="ctrl">

@@ -118,3 +118,11 @@ def test_guarantee_cap_applies(db):
 def test_every_guarantee_is_linked_to_its_clause(db):
     missing = db.execute("SELECT count(*) FROM garanties WHERE article_id IS NULL").fetchone()[0]
     assert missing == 0
+
+
+@needs_db
+def test_no_indemnity_when_not_covered(db):
+    instruction = instruire(db, "S-04", ["vol"])         # option vol non souscrite
+    assert instruction.verdict == "potentiellement_exclu"
+    assert instruction.indemnite == 0
+    assert _statut(instruction, 7) == "sans_objet"
