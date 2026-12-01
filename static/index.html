@@ -127,16 +127,17 @@
   <div class="grid-top">
     <section class="card">
       
+      <h2>Entrée : la déclaration de sinistre</h2>
       <div class="tabs" role="tablist">
-        <button id="tab-demo" class="active" type="button">Sinistre de démonstration</button>
-        <button id="tab-new" type="button">Nouveau sinistre</button>
+        <button id="tab-demo" class="active" type="button">Déclaration de démonstration</button>
+        <button id="tab-new" type="button">Nouvelle déclaration</button>
       </div>
       <div id="form-demo">
         
         <select id="demo"></select>
       </div>
       <div id="form-new" class="hidden">
-        <label for="police">Police</label>
+        <label for="police">Police de l'assuré</label>
         <select id="police"></select>
         <label for="description">Description du sinistre</label>
         <textarea id="description" placeholder="Décrire ce qui s'est passé, avec les mots de l'assuré."></textarea>
@@ -160,6 +161,7 @@
   </section>
 
   <section id="result" class="card hidden">
+    <h2>Résultat : la couverture</h2>
     <div id="verdict" class="verdict"></div>
     <div id="tiles" class="tiles"></div>
     <div id="meta" class="hint"></div>
@@ -228,8 +230,8 @@ function render(data) {
   const contrat = data.contrat ? `${esc(data.contrat.assureur)} — ${esc(data.contrat.produit)}<br><small>${esc(data.contrat.reference)}</small>` : "contrat inconnu";
   const probas = Object.entries(data.probabilites || {}).map(([f, p]) => `${esc(FAMILLES[f] || f)} ${Math.round(p * 100)} %`).join(" · ");
   $("tiles").innerHTML = "";
-  $("meta").innerHTML = `${esc(data.sinistre.id)} · ${data.contrat ? esc(data.contrat.assureur) + " — " + esc(data.contrat.produit) : "contrat inconnu"}` +
-    (data.indemnite != null ? ` · indemnité estimée ${esc(data.indemnite.toLocaleString("fr-FR"))} €` : "");
+  $("meta").innerHTML = (data.indemnite != null ? `<b>Indemnité estimée : ${esc(data.indemnite.toLocaleString("fr-FR"))} €</b> (avant vétusté) · ` : "") +
+    `${esc(data.sinistre.id)} · ${data.contrat ? esc(data.contrat.assureur) + " — " + esc(data.contrat.produit) : "contrat inconnu"} · justification :`;
   $("controls").innerHTML = data.controles.map((c) => `
     <div class="ctrl">
       <div class="num s-${esc(c.statut)}">${c.numero}</div>
